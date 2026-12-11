@@ -3,65 +3,81 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name = "keywords" content = "Chobotov,Games,TapSwap,Партфолио">
+	<meta name="theme-color" content="#111219">
 	<meta name="description" content="Nikita Chebotov, Unity and C# game developer. Explore commercial mobile games, VR projects, and personal prototypes.">
-	<title>Chobotov</title>
+	<title>Nikita Chebotov · Unity / C# Developer</title>
 	<link rel="stylesheet" href="style.css"/>
 </head>
 <body>
 	<div class="page-wrapper">
-	<header class="logo">
-		<base target="_self">
-			<img src="img/Logo.png" alt="Chobotov logo">
-			<p class="logo-subtitle" data-i18n="subtitle">Unity Game Developer</p>
-			<div class="lang-switcher" aria-label="Language switcher">
-				<button type="button" class="lang-btn lang-btn_active" data-lang="en">EN</button>
-				<button type="button" class="lang-btn" data-lang="ru">RU</button>
-			</div>
-	</header>
-	<!--Меню-->
-		<nav class="main-nav">
+	<header class="site-header">
+		<a class="site-brand" href="#AboutMe">Chobotov<span aria-hidden="true">.</span></a>
+		<nav class="main-nav" aria-label="Site navigation" data-i18n-label="nav.label">
 			<ul>
-				<li><a href="#AboutMe" data-i18n="nav.about">About me</a></li>
+				<li><a href="#Featured" data-i18n="nav.cases">Case studies</a></li>
 				<li><a href="#Experience" data-i18n="nav.experience">Experience</a></li>
 				<li><a href="#Skills" data-i18n="nav.skills">Skills</a></li>
-				<li><a href="#Achievements" data-i18n="nav.achievements">Achievements</a></li>
-				<li><a href="#My Projects" data-i18n="nav.games">Games</a></li>
-				<li><a href="#FeedBack" data-i18n="nav.feedback">Feedback</a></li>
-		</ul>
-	</nav>
-	<!--Обо мне-->
-	<section id="AboutMe" class="section reveal">
-		<div class="about-container">
-			<div class="about-image">
-				<img src="img/iphone.png" alt="Phone with games preview">
+				<li><a href="#My%20Projects" data-i18n="nav.games">Games</a></li>
+				<li><a href="#FeedBack" data-i18n="nav.feedback">Contact</a></li>
+			</ul>
+		</nav>
+		<div class="lang-switcher" aria-label="Language switcher" data-i18n-label="nav.language">
+			<button type="button" class="lang-btn lang-btn_active" data-lang="en" aria-pressed="true">EN</button>
+			<button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+		</div>
+	</header>
+	<main>
+	<section id="AboutMe" class="hero">
+		<p class="section-eyebrow" data-i18n="subtitle">Unity / C# Developer</p>
+		<h1 data-i18n="hero.name">Nikita Chebotov</h1>
+		<p class="hero-intro" data-i18n="hero.intro">I develop games for mobile, VR, and WebGL. 5+ years of commercial development experience.</p>
+		<div class="hero-actions">
+			<a class="btn primary-btn" href="https://t.me/Chobotov" target="_blank" rel="noopener noreferrer"><span data-i18n="hero.telegram">Message me on Telegram</span><span aria-hidden="true">↗</span></a>
+			<a class="btn secondary-btn" href="https://github.com/Chobotov" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+		</div>
+	</section>
+	<section id="Featured" class="featured" aria-labelledby="featured-title">
+		<div class="featured-heading">
+			<h2 id="featured-title" data-i18n="featured.title">Selected projects</h2>
+			<div class="case-switcher" role="group" aria-label="Choose a project" data-i18n-label="featured.choose" hidden>
+				<button type="button" aria-pressed="true" aria-controls="featured-vr">VR Arena</button>
+				<button type="button" aria-pressed="false" aria-controls="featured-rail">RailRoad Empire</button>
 			</div>
-				<div class="aboutMe">
-				<h3 data-i18n="about.title">About me</h3>
-					<p data-i18n="about.p1">Hi! My name is <b>Nikita Chebotov</b>, I am a C# Unity developer.</p>
-					<p data-i18n="about.p2">I have more than 8 years of development experience, including 5 years as a Unity developer at Black Bears and experience at Azur Games.</p>
-					<p data-i18n="about.p3">I work on mobile games and VR projects, from match‑3 and idle RPGs to a full VR arena ecosystem. I also develop personal projects in various genres: clickers, idle games, fighting games, management simulators, and platformers for Android, PC, and WebGL.</p>
-					<p data-i18n="about.p4">I have experience as a lead developer on successful mobile projects and mentoring in VR simulator development.</p>
-					</aside>
-				<div class="about-actions">
-					<a href="#My Projects" class="btn primary-btn" data-i18n="about.btn.games">View my games</a>
-					<a href="#FeedBack" class="btn secondary-btn" data-i18n="about.btn.contact">Contact me</a>
+		</div>
+		<div class="case-stack">
+			<article id="featured-vr" class="featured-case" aria-labelledby="featured-vr-title">
+				<div class="case-media"><img src="img/vr-arena.png" alt="" width="1280" height="720" fetchpriority="high"></div>
+				<div class="case-copy">
+					<p class="section-eyebrow">VR · Black Bears</p>
+					<h3 id="featured-vr-title">Black Bears VR Arena</h3>
+					<p class="case-result" data-i18n="featured.vr.result">1.5× FPS</p>
+					<p data-i18n="featured.vr.summary">Optimized 3D environments and developed a calibration algorithm for VR devices.</p>
+					<a class="text-link" href="https://gate-vr.ru/" target="_blank" rel="noopener noreferrer"><span data-i18n="featured.link">Visit project</span> <span aria-hidden="true">↗</span></a>
 				</div>
+			</article>
+			<article id="featured-rail" class="featured-case" aria-labelledby="featured-rail-title">
+				<div class="case-media"><img src="img/railroad-empire.png" alt="" width="1280" height="720" loading="lazy"></div>
+				<div class="case-copy">
+					<p class="section-eyebrow" data-i18n="featured.rail.category">Mobile · Azur Games</p>
+					<h3 id="featured-rail-title">RailRoad Empire</h3>
+					<p data-i18n="featured.rail.summary">Built gameplay features from design to integration, wrote unit tests for critical components, and integrated SDKs.</p>
+					<a class="text-link" href="https://play.google.com/store/apps/details?id=rail.road.tycoon" target="_blank" rel="noopener noreferrer"><span data-i18n="featured.link">Visit project</span> <span aria-hidden="true">↗</span></a>
 				</div>
-			</div>
-		</section>
+			</article>
+		</div>
+		<p class="visually-hidden" id="featured-status" aria-live="polite"></p>
+	</section>
 
-	<section id="Experience" class="section reveal">
-		<div class="section-title-centered">
-			<p class="section-eyebrow" data-i18n="experience.eyebrow">Career</p>
+	<section id="Experience" class="section">
+		<div class="section-heading">
 			<h2 data-i18n="experience.title">Work Experience</h2>
 		</div>
 		<div class="experience-timeline">
-			<div class="experience-item">
-				<div class="experience-header">
-					<h3 data-i18n="experience.ll.title">Last Level – Unity Developer</h3>
+			<details class="experience-item">
+				<summary class="experience-header">
+					<span data-i18n="experience.ll.title">Last Level – Unity Developer</span>
 					<span class="experience-period" data-i18n="experience.ll.period">July 2026 – September 2026</span>
-				</div>
+				</summary>
 				<div class="experience-project">
 					<div class="project-content">
 						<div class="project-image-wrapper landscape">
@@ -83,12 +99,12 @@
 						</div>
 					</div>
 				</div>
-			</div>
-			<div class="experience-item">
-				<div class="experience-header">
-					<h3 data-i18n="experience.freelance.title">Freelance – Unity Developer</h3>
+			</details>
+			<details class="experience-item">
+				<summary class="experience-header">
+					<span data-i18n="experience.freelance.title">Freelance – Unity Developer</span>
 					<span class="experience-period" data-i18n="experience.freelance.period">November 2025 – July 2026</span>
-				</div>
+				</summary>
 				<div class="experience-projects">
 					<div class="experience-project">
 						<div class="project-content">
@@ -120,12 +136,12 @@
 						</div>
 					</div>
 				</div>
-			</div>
-			<div class="experience-item">
-				<div class="experience-header">
-					<h3 data-i18n="experience.azur.title">Azur Games – Unity Developer</h3>
+			</details>
+			<details class="experience-item">
+				<summary class="experience-header">
+					<span data-i18n="experience.azur.title">Azur Games – Unity Developer</span>
 					<span class="experience-period" data-i18n="experience.azur.period">July 2025 – November 2025</span>
-				</div>
+				</summary>
 				<div class="experience-project">
 					<div class="project-content">
 						<div class="project-image-wrapper landscape">
@@ -147,12 +163,12 @@
 						</div>
 					</div>
 				</div>
-			</div>
-			<div class="experience-item">
-				<div class="experience-header">
-					<h3 data-i18n="experience.blackbears.title">Black Bears, Tambov – Unity Developer</h3>
+			</details>
+			<details class="experience-item">
+				<summary class="experience-header">
+					<span data-i18n="experience.blackbears.title">Black Bears, Tambov – Unity Developer</span>
 					<span class="experience-period" data-i18n="experience.blackbears.period">August 2020 – July 2025</span>
-				</div>
+				</summary>
 				<div class="experience-projects">
 					<div class="experience-project">
 						<div class="project-content">
@@ -268,20 +284,27 @@
 						</div>
 					</div>
 				</div>
-			</div>
-			<div class="experience-item">
-				<div class="experience-header">
-					<h3 data-i18n="experience.personal.title">Personal Projects</h3>
+			</details>
+			<details class="experience-item">
+				<summary class="experience-header">
+					<span data-i18n="experience.personal.title">Personal Projects</span>
 					<span class="experience-period" data-i18n="experience.personal.period">2018 – 2021</span>
-				</div>
-				<p data-i18n="experience.personal.desc">Developed educational PCVR simulators, a mobile app for employee attendance tracking, and a Windows Forms application for image processing.</p>
-			</div>
+				</summary>
+				<p class="experience-description" data-i18n="experience.personal.desc">Developed educational PCVR simulators, a mobile app for employee attendance tracking, and a Windows Forms application for image processing.</p>
+			</details>
 		</div>
 	</section>
 
-	<section id="Skills" class="section reveal">
-		<div class="section-title-centered">
-			<p class="section-eyebrow" data-i18n="skills.eyebrow">Technical</p>
+	<section id="Profile" class="section profile">
+		<h2 class="section-heading" data-i18n="about.title">About me</h2>
+		<p data-i18n="about.p2">I have more than 8 years of development experience, including 5+ years of commercial development.</p>
+		<p data-i18n="about.p3">I work on mobile games and VR projects, from match‑3 and idle RPGs to a full VR arena ecosystem. I also develop personal projects for Android, PC, and WebGL.</p>
+		<p data-i18n="about.p4">I have experience as a lead developer on mobile projects and mentoring in VR simulator development.</p>
+	</section>
+
+	<section id="Skills" class="section">
+		<div class="section-heading">
+
 			<h2 data-i18n="skills.title">Skills</h2>
 		</div>
 		<div class="skills-grid">
@@ -318,9 +341,9 @@
 		</div>
 	</section>
 
-	<section id="Achievements" class="section reveal">
-		<div class="section-title-centered">
-			<p class="section-eyebrow" data-i18n="achievements.eyebrow">Highlights</p>
+	<section id="Achievements" class="section">
+		<div class="section-heading">
+
 			<h2 data-i18n="achievements.title">Achievements</h2>
 		</div>
 		<ul class="achievements-list">
@@ -333,9 +356,9 @@
 		</ul>
 	</section>
 
-	<section id="Education" class="section reveal">
-		<div class="section-title-centered">
-			<p class="section-eyebrow" data-i18n="education.eyebrow">Background</p>
+	<section id="Education" class="section">
+		<div class="section-heading">
+
 			<h2 data-i18n="education.title">Education</h2>
 		</div>
 		<div class="education-item">
@@ -345,9 +368,9 @@
 		</div>
 	</section>
 
-	<section id="My Projects" class="section reveal">
-		<div class="section-title-centered">
-			<p class="section-eyebrow" data-i18n="games.eyebrow">Portfolio</p>
+	<section id="My Projects" class="section">
+		<div class="section-heading">
+
 			<h2 data-i18n="games.title">Games</h2>
 		</div>
 		<div id="slider-wrap">
@@ -370,7 +393,6 @@
 				</div>
 				<div class="slide">
 					<img class="slide-video-fallback" src="img/TapSwap.png" alt="Tap Swap game (fallback)">
-					</a>
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.tapSwapTitle">Tap Swap</div>
 						<p class="game-meta" data-i18n="games.tapSwapMeta">Arcade tap game for Android. Simple controls, fast sessions and score chasing.</p>
@@ -379,7 +401,6 @@
 				<div class="slide">
 						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/ProjectBattle.png" data-src="video/Video Preview.mp4"></video>
 						<img class="slide-video-fallback" src="img/ProjectBattle.png" alt="Project Battle game (fallback)">
-					</a>
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.projectBattleTitle">Project Battle</div>
 						<p class="game-meta" data-i18n="games.projectBattleMeta">Prototype of an action game. Open-source project with experiments in combat mechanics.</p>
@@ -445,10 +466,22 @@
 		</div>
 		</section>
 
-	<section id="PolicyPrivacy" class="section reveal">
+	<section id="FeedBack" class="section contact">
+		<h2 class="section-heading" data-i18n="contact.title">Contact</h2>
+		<p data-i18n="contact.text">If you would like to discuss a project, feel free to contact me:</p>
+		<ul class="contact-extra">
+			<li><span data-i18n="contact.mailLabel">Mail:</span> <a href="mailto:chobotov@bk.ru">chobotov@bk.ru</a></li>
+			<li data-i18n="contact.telegram">Telegram: <a href="https://t.me/Chobotov" target="_blank" rel="noopener noreferrer">@Chobotov</a></li>
+			<li data-i18n="contact.github">GitHub: <a href="https://github.com/Chobotov" target="_blank" rel="noopener noreferrer">github.com/Chobotov</a></li>
+			<li data-i18n="contact.linkedin">LinkedIn: <a href="https://www.linkedin.com/in/nikita-chobotov-065b68193" target="_blank" rel="noopener noreferrer">linkedin.com/in/nikita-chobotov-065b68193</a></li>
+			<li data-i18n="contact.timezone">Timezone: GMT+3</li>
+		</ul>
+	</section>
+
+	<section id="PolicyPrivacy" class="section">
 						<div class="pptext">
-			<div class="section-title-centered">
-				<p class="section-eyebrow" data-i18n="privacy.eyebrow">Legal</p>
+			<div class="section-heading">
+
 				<h2 data-i18n="privacy.title"><bdo dir="ltr">PRIVACY POLICY</bdo></h2>
 			</div>
 			<div class="pptext-inner">
@@ -517,30 +550,15 @@
 						</dd>
 					</details>
 				</dl>
-				<dt><h2><i data-i18n="contact.title">Contact us</i></h2></dt>
-				<dd>
-					<p data-i18n="contact.text">If you have any questions regarding privacy when using the app, or have questions about our practices, please contact us:</p>
-				</dd>
-				<h3 id="FeedBack">
-					<span data-i18n="contact.mailLabel">Mail:</span>
-					<a href="mailto:chobotov@bk.ru">
-						<span class="mail-highlight">
-							<address>chobotov@bk.ru</address>
-						</span>
-					</a>
-				</h3>
-				<div class="contact-extra">
-					<p data-i18n="contact.telegram">Telegram: <a href="https://t.me/Chobotov" target="_blank" rel="noopener noreferrer">@Chobotov</a></p>
-					<p data-i18n="contact.github">GitHub: <a href="https://github.com/Chobotov" target="_blank" rel="noopener noreferrer">github.com/Chobotov</a></p>
-					<p data-i18n="contact.linkedin">LinkedIn: <a href="https://www.linkedin.com/in/nikita-chobotov-065b68193" target="_blank" rel="noopener noreferrer">linkedin.com/in/nikita-chobotov-065b68193</a></p>
-					<p data-i18n="contact.timezone">Timezone: GMT+3</p>
-				</div>
+				<a class="text-link" href="#FeedBack" data-i18n="contact.title">Contact</a>
 			</div>
 						</div>
 					</section>
-				<footer>
-		<span data-i18n="footer">©2019 Chobotov</span>
-				</footer>
+	</main>
+	<footer>
+			<span data-i18n="footer">©2019 Chobotov</span>
+		<a href="#PolicyPrivacy" data-i18n="nav.privacy">Privacy policy</a>
+	</footer>
 	</div>
 	<!-- Load scripts at the end to avoid blocking initial render -->
 	<script src="jquery-1.7.2.min.js"></script>

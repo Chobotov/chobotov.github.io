@@ -1,184 +1,191 @@
 (function ($) {
-var hwSlideSpeed = 700;
-var hwTimeOut = 3000;
-
 $(document).ready(function() {
+	var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	var caseButtons = document.querySelectorAll('.case-switcher button');
+	var caseStatus = document.getElementById('featured-status');
+
+	function selectCase(button, animate) {
+		caseButtons.forEach(function (option) {
+			var selected = option === button;
+			option.setAttribute('aria-pressed', String(selected));
+			document.getElementById(option.getAttribute('aria-controls')).hidden = !selected;
+		});
+		if (!animate) return;
+
+		var panel = document.getElementById(button.getAttribute('aria-controls'));
+		caseStatus.textContent = document.getElementById(panel.getAttribute('aria-labelledby')).textContent;
+		if (!reducedMotion.matches && panel.animate) {
+			panel.getAnimations().forEach(function (animation) { animation.cancel(); });
+			panel.animate([
+				{ opacity: 0.55, transform: 'translateY(5px)' },
+				{ opacity: 1, transform: 'none' }
+			], { duration: 230, easing: 'ease-out' });
+		}
+	}
+
+	selectCase(caseButtons[0], false);
+	document.querySelector('.case-switcher').hidden = false;
+	caseButtons.forEach(function (button) {
+		button.addEventListener('click', function () {
+			if (button.getAttribute('aria-pressed') !== 'true') selectCase(button, true);
+		});
+	});
+
+	var $sliderWrap = $('#slider-wrap');
 	var $slides = $('#slider .slide');
 	var slideNum = 0;
 	var slideTime;
 	var sliderVisible = false;
 	var hovering = false;
-
-	$slides.css({ position: 'absolute', top: 0, left: 0 }).hide().eq(0).show();
+	var autoplay = !reducedMotion.matches;
+	var $galleryControls = $(
+		'<div class="gallery-controls" role="group" aria-label="Game previews" data-i18n-label="gallery.label">' +
+			'<button type="button" class="gallery-prev" aria-label="Previous game" data-i18n-label="gallery.previous">←</button>' +
+			'<span class="gallery-position" aria-live="polite"></span>' +
+			'<button type="button" class="gallery-next" aria-label="Next game" data-i18n-label="gallery.next">→</button>' +
+			'<button type="button" class="gallery-autoplay" data-i18n="gallery.autoplay">Autoplay</button>' +
+		'</div>'
+	).appendTo($sliderWrap);
+	var $autoplay = $galleryControls.find('.gallery-autoplay');
 
 	function currentVideo() {
 		return $slides.eq(slideNum).find('video').get(0);
 	}
 
-	function rotator() {
+	function canAutoplay() {
+		return autoplay && sliderVisible && !hovering && !$sliderWrap.get(0).contains(document.activeElement);
+	}
+
+	function scheduleAdvance() {
 		clearTimeout(slideTime);
 		var video = currentVideo();
-		if (sliderVisible && !hovering && (!video || video.paused || video.error)) {
-			slideTime = setTimeout(function() { animSlide('next'); }, hwTimeOut);
+		if (canAutoplay() && (!video || video.paused || video.error)) {
+			slideTime = setTimeout(function () { selectSlide(slideNum + 1); }, 3000);
 		}
 	}
 
-	$slides.find('video').each(function() {
-		var video = this;
-		$(video).on('play pause ended error', function(event) {
-			if (event.type === 'error') {
-				video.hidden = true;
-				var $slide = $(video).closest('.slide');
-				$slide.find('.slide-video-fallback').removeAttr('hidden');
-				var $overlay = $('<div class="video-error-overlay"><strong>Video load failed</strong><br><a target="_blank" rel="noopener noreferrer">Open source</a></div>');
-				$overlay.find('a').attr('href', video.getAttribute('data-src'));
-				$slide.append($overlay);
-			}
-			if (video === currentVideo()) rotator();
-		});
-	});
-
-	function tryPlaySlideVideo() {
+	function prepareVideo() {
 		var video = currentVideo();
 		if (!video || video.error) return;
 		if (!video.hasAttribute('src')) {
-			// Assign the URL only when this slide opens, and keep it for return visits.
 			video.src = video.getAttribute('data-src');
 			video.hidden = false;
 			$(video).siblings('.slide-video-fallback').attr('hidden', 'hidden');
 		}
-		var playPromise = video.play();
-		if (playPromise && playPromise.catch) {
-			playPromise.catch(function() {
-				// Native controls remain available if autoplay is blocked.
-			});
+		if (canAutoplay() && video.paused) {
+			var playPromise = video.play();
+			if (playPromise) playPromise.catch(scheduleAdvance);
 		}
 	}
 
-	function animSlide(direction) {
-		var next = direction;
-		if (direction === 'next') next = (slideNum + 1) % $slides.length;
-		if (direction === 'prew') next = (slideNum + $slides.length - 1) % $slides.length;
-		if (next === slideNum) return;
-
-		clearTimeout(slideTime);
+	function selectSlide(index) {
 		var outgoingVideo = currentVideo();
-		slideNum = next;
 		if (outgoingVideo) outgoingVideo.pause();
-
-		$slides.stop(true);
-		$slides.not($slides.eq(slideNum)).filter(':visible').fadeOut(hwSlideSpeed);
-		$slides.eq(slideNum).fadeIn(hwSlideSpeed, function() {
-			tryPlaySlideVideo();
-			rotator();
-		});
-		$('.control-slide.active').removeClass('active');
-		$('.control-slide').eq(slideNum).addClass('active');
+		slideNum = (index + $slides.length) % $slides.length;
+		$slides.prop('hidden', true).eq(slideNum).prop('hidden', false);
+		$galleryControls.find('.gallery-position').text((slideNum + 1) + ' / ' + $slides.length);
+		if (sliderVisible) prepareVideo();
+		scheduleAdvance();
 	}
 
-	$('<a id="prewbutton" href="#">&lt;</a><a id="nextbutton" href="#">&gt;</a>').prependTo('#slider');
-	$('#nextbutton').click(function() {
-		animSlide('next');
-		return false;
-	});
-	$('#prewbutton').click(function() {
-		animSlide('prew');
-		return false;
-	});
-
-	var dots = '';
-	$slides.each(function(index) {
-		dots += '<span class="control-slide">' + index + '</span>';
-	});
-	var $sliderWrap = $('#slider-wrap');
-	$('<div class="sli-links">' + dots + '</div>').appendTo($sliderWrap);
-	$('.control-slide:first').addClass('active');
-	$('.control-slide').click(function() {
-		animSlide($(this).index());
+	$slides.find('video').each(function () {
+		var video = this;
+		$(video).on('play pause ended error', function (event) {
+			if (event.type === 'error') {
+				video.hidden = true;
+				var $slide = $(video).closest('.slide');
+				$slide.find('.slide-video-fallback').removeAttr('hidden');
+				var $fallbackLink = $('<a target="_blank" rel="noopener noreferrer"></a>')
+					.attr('href', video.getAttribute('data-src'))
+					.attr('data-i18n', 'gallery.source')
+					.text(translations[activeLang]['gallery.source']);
+				$('<div class="video-error-overlay"></div>').append($fallbackLink).appendTo($slide);
+			}
+			if (video === currentVideo()) scheduleAdvance();
+		});
 	});
 
-	$sliderWrap.hover(function() {
-		hovering = true;
+	function setAutoplay(enabled) {
+		autoplay = enabled;
+		$autoplay.attr('aria-pressed', String(autoplay));
 		var video = currentVideo();
-		if (video) video.pause();
-		rotator();
-	}, function() {
-		hovering = false;
-		if (sliderVisible) tryPlaySlideVideo();
-		rotator();
-	});
-
-	// Don't rotate into a video slide while the portfolio is offscreen.
-	if ('IntersectionObserver' in window) {
-		var sliderObserver = new IntersectionObserver(function(entries) {
-			sliderVisible = entries[0].isIntersecting;
-			if (sliderVisible) tryPlaySlideVideo();
-			rotator();
-		});
-		sliderObserver.observe($sliderWrap.get(0));
-	} else {
-		var updateSliderVisibility = function() {
-			var bounds = $sliderWrap.get(0).getBoundingClientRect();
-			var visible = bounds.top < $(window).height() && bounds.bottom > 0;
-			if (visible === sliderVisible) return;
-			sliderVisible = visible;
-			if (sliderVisible) tryPlaySlideVideo();
-			rotator();
-		};
-		$(window).on('scroll resize', updateSliderVisibility);
-		updateSliderVisibility();
+		if (video && !autoplay) video.pause();
+		if (sliderVisible && autoplay) prepareVideo();
+		scheduleAdvance();
 	}
 
-	// Reveal-on-scroll animation for sections
-	var revealElements = $('.reveal');
+	$galleryControls.find('.gallery-prev').on('click', function () { selectSlide(slideNum - 1); });
+	$galleryControls.find('.gallery-next').on('click', function () { selectSlide(slideNum + 1); });
+	$autoplay.on('click', function () { setAutoplay(!autoplay); });
+	reducedMotion.addEventListener('change', function (event) {
+		if (event.matches) setAutoplay(false);
+	});
+	$sliderWrap.hover(function () {
+		hovering = true;
+		scheduleAdvance();
+	}, function () {
+		hovering = false;
+		if (sliderVisible) prepareVideo();
+		scheduleAdvance();
+	});
+	$sliderWrap.on('focusin', scheduleAdvance).on('focusout', function () {
+		setTimeout(scheduleAdvance, 0);
+	});
 
+	function updateSliderVisibility(visible) {
+		sliderVisible = visible;
+		var video = currentVideo();
+		if (visible) prepareVideo();
+		else if (video) video.pause();
+		scheduleAdvance();
+	}
+
+	setAutoplay(autoplay);
+	selectSlide(0);
 	if ('IntersectionObserver' in window) {
-		var observer = new IntersectionObserver(function(entries) {
-			entries.forEach(function(entry) {
-				if (entry.isIntersecting) {
-					$(entry.target).addClass('reveal_visible');
-					observer.unobserve(entry.target);
-				}
-			});
-		}, { threshold: 0.15 });
-
-		revealElements.each(function() {
-			observer.observe(this);
-		});
+		new IntersectionObserver(function (entries) {
+			updateSliderVisibility(entries[0].isIntersecting);
+		}).observe($sliderWrap.get(0));
 	} else {
-		// Fallback for very old browsers
-		var revealOnScroll = function() {
-			var windowBottom = $(window).scrollTop() + $(window).height();
-			revealElements.each(function() {
-				var $el = $(this);
-				if ($el.offset().top < windowBottom - 60) {
-					$el.addClass('reveal_visible');
-				}
-			});
+		var checkSliderVisibility = function () {
+			var bounds = $sliderWrap.get(0).getBoundingClientRect();
+			updateSliderVisibility(bounds.top < window.innerHeight && bounds.bottom > 0);
 		};
-		$(window).on('scroll resize', revealOnScroll);
-		revealOnScroll();
+		$(window).on('scroll resize', checkSliderVisibility);
+		checkSliderVisibility();
 	}
 
 	// Simple i18n for RU/EN
 	var translations = {
 		en: {
-			subtitle: 'Unity Game Developer',
-			'nav.about': 'About me',
+			'subtitle': 'Unity / C# Developer',
+			'hero.name': 'Nikita Chebotov',
+			'hero.intro': 'I develop games for mobile, VR, and WebGL. 5+ years of commercial development experience.',
+			'hero.telegram': 'Message me on Telegram',
+			'nav.label': 'Site navigation',
+			'nav.language': 'Language switcher',
+			'nav.cases': 'Case studies',
+			'featured.title': 'Selected projects',
+			'featured.choose': 'Choose a project',
+			'featured.vr.result': '1.5× FPS',
+			'featured.vr.summary': 'Optimized 3D environments and developed a calibration algorithm for VR devices.',
+			'featured.rail.category': 'Mobile · Azur Games',
+			'featured.rail.summary': 'Built gameplay features from design to integration, wrote unit tests for critical components, and integrated SDKs.',
+			'featured.link': 'Visit project',
+			'gallery.label': 'Game previews',
+			'gallery.previous': 'Previous game',
+			'gallery.next': 'Next game',
+			'gallery.autoplay': 'Autoplay',
+			'gallery.source': 'Open video source',
 			'nav.experience': 'Experience',
 			'nav.skills': 'Skills',
-			'nav.achievements': 'Achievements',
 			'nav.games': 'My Projects',
 			'nav.privacy': 'Privacy Policy',
-			'nav.feedback': 'Feedback',
+			'nav.feedback': 'Contact',
 			'about.title': 'About me',
-			'about.p1': 'Hi! My name is <b>Nikita Chebotov</b>, I am a C# Unity developer.',
 			'about.p2': 'I have more than 8 years of development experience, including 5+ years of commercial development.',
 			'about.p3': 'I work on mobile games and VR projects, from match‑3 and idle RPGs to a full VR arena ecosystem. I also develop personal projects in various genres: clickers, idle games, fighting games, management simulators, and platformers for Android, PC, and WebGL.',
 			'about.p4': 'I have experience as a lead developer on successful mobile projects and mentoring in VR simulator development.',
-			'about.btn.games': 'View my games',
-			'about.btn.contact': 'Contact me',
-			'games.eyebrow': 'Portfolio',
 			'games.title': 'My Projects',
 			'games.tapSwapTitle': 'Tap Swap',
 			'games.tapSwapMeta': 'Arcade tap game for Android. Simple controls, fast sessions and score chasing.',
@@ -198,7 +205,6 @@ $(document).ready(function() {
 			'games.tlou2Meta': 'Prototype of player controller clone of The Last of Us 2',
 			'games.storeTitle': 'Store Stories',
 			'games.storeMeta': 'Prototype of PaperPlease like game into store',
-			'experience.eyebrow': 'Career',
 			'experience.title': 'Work Experience',
 			'experience.freelance.title': 'Freelance – Unity Developer',
 			'experience.freelance.period': 'November 2025 – July 2026',
@@ -252,7 +258,6 @@ $(document).ready(function() {
 			'experience.personal.title': 'Personal Projects',
 			'experience.personal.period': '2018 – 2021',
 			'experience.personal.desc': 'Developed educational PCVR simulators, a mobile app for employee attendance tracking, and a Windows Forms application for image processing.',
-			'skills.eyebrow': 'Technical',
 			'skills.title': 'Skills',
 			'skills.architecture.title': 'Architecture & Patterns',
 			'skills.architecture.p1': 'OOP, SOLID, GoF Patterns, MV Pattern',
@@ -268,7 +273,6 @@ $(document).ready(function() {
 			'skills.integration.title': 'Integration & Optimization',
 			'skills.integration.p1': 'Third-party SDK integration (AppLovin, Firebase, Yandex, etc.)',
 			'skills.integration.p2': '3D scene optimization, UI optimization, code optimization',
-			'achievements.eyebrow': 'Highlights',
 			'achievements.title': 'Achievements',
 			'achievements.p1': 'Participated in several game jams and hackathons, winning 1st and 3rd places',
 			'achievements.p2': 'Developed a mobile game from concept to beta version in 2 months',
@@ -276,12 +280,10 @@ $(document).ready(function() {
 			'achievements.p4': 'Created a comprehensive ecosystem for a VR arena, including a client for headsets, a Windows server application, a mobile companion app, and a launcher for equipment setup',
 			'achievements.p5': 'Created projects using LeoECS, Morpeh ECS',
 			'achievements.p6': 'Created a multiplayer project using FishNet',
-			'education.eyebrow': 'Background',
 			'education.title': 'Education',
 			'education.degree': 'Master\'s Degree in Computer Science',
 			'education.university': 'Tambov State Technical University (TSTU), Tambov',
 			'education.period': '2021 – 2023',
-			'privacy.eyebrow': 'Legal',
 			'privacy.title': 'PRIVACY POLICY',
 			'privacy.intro': 'This privacy policy governs your use of the software applications for mobile devices that was created by Chebotov Nikita. The Applications are mobile video games.',
 			'privacy.section1.summary': 'Information we use',
@@ -328,22 +330,34 @@ $(document).ready(function() {
 			footer: '©2019 Chobotov'
 		},
 		ru: {
-			subtitle: 'Unity‑разработчик игр',
-			'nav.about': 'Обо мне',
+			'subtitle': 'Unity / C# разработчик',
+			'hero.name': 'Никита Чеботов',
+			'hero.intro': 'Разрабатываю игры для мобильных платформ, VR и WebGL. 5+ лет коммерческого опыта.',
+			'hero.telegram': 'Написать в Telegram',
+			'nav.label': 'Навигация по сайту',
+			'nav.language': 'Переключение языка',
+			'nav.cases': 'Кейсы',
+			'featured.title': 'Избранные проекты',
+			'featured.choose': 'Выбор проекта',
+			'featured.vr.result': 'FPS ×1,5',
+			'featured.vr.summary': 'Оптимизировал 3D-локации и разработал алгоритм калибровки VR-устройств.',
+			'featured.rail.category': 'Мобильная игра · Azur Games',
+			'featured.rail.summary': 'Реализовывал игровые функции от проектирования до интеграции, писал unit-тесты для критических компонентов и подключал SDK.',
+			'featured.link': 'Открыть проект',
+			'gallery.label': 'Демонстрации игр',
+			'gallery.previous': 'Предыдущая игра',
+			'gallery.next': 'Следующая игра',
+			'gallery.autoplay': 'Автовоспроизведение',
+			'gallery.source': 'Открыть видео',
 			'nav.experience': 'Опыт работы',
 			'nav.skills': 'Навыки',
-			'nav.achievements': 'Достижения',
 			'nav.games': 'Мои проекты',
 			'nav.privacy': 'Политика конфиденциальности',
-			'nav.feedback': 'Обратная связь',
+			'nav.feedback': 'Контакты',
 			'about.title': 'Обо мне',
-			'about.p1': 'Привет! Меня зовут <b>Никита Чеботов</b>, я C# Unity‑разработчик.',
 			'about.p2': 'Занимаюсь разработкой более 8 лет, из них 5+ лет коммерческой разработки.',
 			'about.p3': 'Работаю над мобильными играми и VR‑проектами: от match‑3 и idle RPG до полноценной экосистемы для VR‑арены. Параллельно разрабатываю собственные проекты в различных жанрах: кликеры, idle‑игры, файтинги, менеджмент‑симуляторы и платформеры для платформ Android, PC и WebGL.',
 			'about.p4': 'Имею опыт лид‑разработки успешного мобильного проекта и менторства в области создания VR‑симуляторов.',
-			'about.btn.games': 'Смотреть игры',
-			'about.btn.contact': 'Связаться со мной',
-			'games.eyebrow': 'Портфолио',
 			'games.title': 'Мои проекты',
 			'games.tapSwapTitle': 'Tap Swap',
 			'games.tapSwapMeta': 'Аркадная tap‑игра для Android. Простое управление, быстрые сессии и охота за рекордами.',
@@ -363,7 +377,6 @@ $(document).ready(function() {
 			'games.tlou2Meta': 'Прототип реализации контроллера персонажем из игры The Last of Us 2',
 			'games.storeTitle': 'Store Stories',
 			'games.storeMeta': 'Прототип PaperPlease подобной игры в сеттинге магазина',
-			'experience.eyebrow': 'Карьера',
 			'experience.title': 'Опыт работы',
 			'experience.freelance.title': 'Фриланс – Unity-разработчик',
 			'experience.freelance.period': 'Ноябрь 2025 – июль 2026',
@@ -417,7 +430,6 @@ $(document).ready(function() {
 			'experience.personal.title': 'Личные проекты',
 			'experience.personal.period': '2018 – 2021',
 			'experience.personal.desc': 'Разрабатывал обучающие PCVR‑симуляторы, мобильное приложение для учета посещаемости сотрудников и Windows Forms‑приложение для обработки изображений.',
-			'skills.eyebrow': 'Технические',
 			'skills.title': 'Навыки',
 			'skills.architecture.title': 'Архитектура и паттерны',
 			'skills.architecture.p1': 'ООП, SOLID, GoF Patterns, MV Pattern',
@@ -433,7 +445,6 @@ $(document).ready(function() {
 			'skills.integration.title': 'Интеграция и оптимизация',
 			'skills.integration.p1': 'Интеграция сторонних SDK (AppLovin, Firebase, Yandex и т.д.)',
 			'skills.integration.p2': 'Оптимизация сцен с 3D ассетами, UI и кода',
-			'achievements.eyebrow': 'Достижения',
 			'achievements.title': 'Достижения',
 			'achievements.p1': 'Участвовал в нескольких игровых джемах и хакатонах, где занял 1‑е и 3‑е места',
 			'achievements.p2': 'Разработка мобильной игры от концепта до бета‑версии за 2 месяца',
@@ -441,12 +452,10 @@ $(document).ready(function() {
 			'achievements.p4': 'Создание комплексной экосистемы для VR‑арены, включающей клиент для шлемов, Windows приложение‑сервер, мобильное приложение‑компаньон и лаунчер для настройки оборудования',
 			'achievements.p5': 'Создавал проекты с использованием LeoECS, Morpeh ECS',
 			'achievements.p6': 'Создавал проект с мультиплеером с использованием FishNet',
-			'education.eyebrow': 'Образование',
 			'education.title': 'Образование',
 			'education.degree': 'Магистр по направлению "Информатика и вычислительная техника"',
 			'education.university': 'ТГТУ, Тамбов',
 			'education.period': '2021 – 2023',
-			'privacy.eyebrow': 'Юридическая информация',
 			'privacy.title': 'ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ',
 			'privacy.intro': 'Эта политика конфиденциальности регулирует использование вами мобильных приложений, созданных Никитой Чеботовым. Приложения являются мобильными видеоиграми.',
 			'privacy.section1.summary': 'Информация, которую мы используем',
@@ -494,8 +503,10 @@ $(document).ready(function() {
 		}
 	};
 
+	var activeLang;
 	function applyTranslations(lang) {
-		var dict = translations[lang] || translations.en;
+		activeLang = lang in translations ? lang : 'en';
+		var dict = translations[activeLang];
 
 		$('[data-i18n]').each(function () {
 			var key = $(this).data('i18n');
@@ -511,12 +522,16 @@ $(document).ready(function() {
 			}
 		});
 
-		// Update html lang attribute
-		$('html').attr('lang', lang);
+		$('[data-i18n-label]').each(function () {
+			$(this).attr('aria-label', dict[this.getAttribute('data-i18n-label')]);
+		});
 
-		// Update active state on language buttons
-		$('.lang-btn').removeClass('lang-btn_active')
-			.filter('[data-lang="' + lang + '"]').addClass('lang-btn_active');
+		$('html').attr('lang', activeLang);
+		$('.lang-btn').each(function () {
+			var active = this.getAttribute('data-lang') === activeLang;
+			$(this).toggleClass('lang-btn_active', active).attr('aria-pressed', String(active));
+		});
+		document.title = dict['hero.name'] + ' · ' + dict.subtitle;
 	}
 
 	// Init language from localStorage or browser
