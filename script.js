@@ -1,178 +1,133 @@
 (function ($) {
 var hwSlideSpeed = 700;
 var hwTimeOut = 3000;
-var hwNeedLinks = true;
 
-$(document).ready(function(e) {
-	$('.slide').css(
-		{"position" : "absolute",
-		 "top":'0', "left": '0'}).hide().eq(0).show();
+$(document).ready(function() {
+	var $slides = $('#slider .slide');
 	var slideNum = 0;
 	var slideTime;
-	var videoPlaying = false; // true when a slide video is actively playing (user or autoplay)
-	slideCount = $("#slider .slide").size();
+	var sliderVisible = false;
+	var hovering = false;
 
-	// Pause every video inside the slider
-	function pauseAllSlideVideos() {
-		$('#slider .slide video').each(function () {
-			try { this.pause(); } catch(e) {}
-		});
-		// if we pause all videos programmatically, make sure rotation can continue
-		videoPlaying = false;
+	$slides.css({ position: 'absolute', top: 0, left: 0 }).hide().eq(0).show();
+
+	function currentVideo() {
+		return $slides.eq(slideNum).find('video').get(0);
 	}
 
-	// Try to play the video in the current slide (index provided)
-	function tryPlaySlideVideo(index) {
-		var el = $('.slide').eq(index).find('video').get(0);
-		if (!el) return;
-		el.muted = true; // muted so autoplay usually works
-		el.loop = true;
-		// attach handlers to control auto-rotation while the video plays
-		el.onplay = function() {
-			videoPlaying = true;
-			clearTimeout(slideTime);
-		};
-		el.onpause = function() {
-			videoPlaying = false;
-			rotator();
-		};
-		el.onended = function() {
-			videoPlaying = false;
-			rotator();
-		};
-		var playPromise = el.play();
-		if (playPromise && playPromise.catch) {
-			playPromise.catch(function () {
-				// autoplay blocked — user can press play via controls
-			});
-		}
-	}
-
-	// Try to start playing video for the first visible slide
-	// (slides are hidden above and the first slide is shown)
-	tryPlaySlideVideo(0);
-
-	// Attach handlers that will show the poster/fallback image when a video fails
-	function attachVideoFallbackHandlers() {
-		$('#slider .slide').each(function () {
-			var $slide = $(this);
-			var vid = $slide.find('video').get(0);
-			var $fallback = $slide.find('.slide-video-fallback');
-			// attach or locate overlay used to show error/debug info for this slide
-			var $overlay = $slide.find('.video-error-overlay');
-			if (!$overlay.length) {
-				// append to slide anchor when available, otherwise to slide itself
-				var $overlayContainer = $slide.find('a').length ? $slide.find('a') : $slide;
-				$overlay = $('<div class="video-error-overlay" aria-hidden="true" style="display:none"></div>').appendTo($overlayContainer);
-			}
-			if (!$fallback.length) return; // nothing to do
-
-			// no click-to-play overlay required — autoplay will attempt and user can use native controls
-			if (!vid) { $fallback.show(); return; }
-
-			// When video can play, hide fallback and the play overlay
-			$(vid).on('loadeddata canplay canplaythrough', function () {
-					try { $overlay.hide(); $fallback.hide(); $(vid).show(); } catch (e) {}
-			});
-
-			// On error or no data — show fallback and play overlay and debug overlay
-			$(vid).on('error emptied stalled', function () {
-				try {
-					$(vid).hide();
-					$fallback.show();
-					// play overlay removed — just show fallback and debug overlay
-					// show useful debug overlay linking to the video src so user can open it in a new tab
-					var src = $(vid).find('source').attr('src') || vid.currentSrc || '';
-					$overlay.html('<strong>Video load failed</strong><br><a href="' + src + '" target="_blank" rel="noopener noreferrer">Open source</a>').show();
-				} catch (e) {}
-			});
-
-			// Initial quick check: if the video already has an error or no data, reveal fallback
-			try {
-				if (vid.error || vid.readyState === 0) {
-					$(vid).hide();
-					$fallback.show();
-					// play overlay removed — just show fallback and debug overlay
-					var src = $(vid).find('source').attr('src') || vid.currentSrc || '';
-					$overlay.html('<strong>Video not ready</strong><br><a href="' + src + '" target="_blank" rel="noopener noreferrer">Open source</a>').show();
-				} else {
-					$fallback.hide();
-					$overlay.hide();
-					// no overlay to hide
-					$(vid).show();
-				}
-			} catch (e) {}
-		});
-	}
-
-	attachVideoFallbackHandlers();
-	var animSlide = function(arrow){
+	function rotator() {
 		clearTimeout(slideTime);
-		// pause any videos playing in the outgoing slide
-		pauseAllSlideVideos();
-		$('.slide').eq(slideNum).fadeOut(hwSlideSpeed);
-		if(arrow == "next"){
-			if(slideNum == (slideCount-1)){slideNum=0;}
-			else{slideNum++}
-			}
-		else if(arrow == "prew")
-		{
-			if(slideNum == 0){slideNum=slideCount-1;}
-			else{slideNum-=1}
+		var video = currentVideo();
+		if (sliderVisible && !hovering && (!video || video.paused || video.error)) {
+			slideTime = setTimeout(function() { animSlide('next'); }, hwTimeOut);
 		}
-		else{
-			slideNum = arrow;
-			}
-		$('.slide').eq(slideNum).fadeIn(hwSlideSpeed, function() {
-			tryPlaySlideVideo(slideNum);
-			rotator();
-		});
-		$(".control-slide.active").removeClass("active");
-		$('.control-slide').eq(slideNum).addClass('active');
-		}
-if(hwNeedLinks){
-var $linkArrow = $('<a id="prewbutton" href="#">&lt;</a><a id="nextbutton" href="#">&gt;</a>')
-	.prependTo('#slider');		
-	$('#nextbutton').click(function(){
-		animSlide("next");
-		return false;
-		})
-	$('#prewbutton').click(function(){
-		animSlide("prew");
-		return false;
-		})
-}
-	var $adderSpan = '';
-	$('.slide').each(function(index) {
-			$adderSpan += '<span class = "control-slide">' + index + '</span>';
-		});
-	$('<div class ="sli-links">' + $adderSpan +'</div>').appendTo('#slider-wrap');
-	$(".control-slide:first").addClass("active");
-	$('.control-slide').click(function(){
-	var goToNum = parseFloat($(this).text());
-	animSlide(goToNum);
-	});
-	var pause = false;
-	var rotator = function(){
-			// only rotate when not paused by hover and no video is currently playing
-			if(!pause && !videoPlaying){
-				slideTime = setTimeout(function(){animSlide('next')}, hwTimeOut);
-			}
 	}
-	$('#slider-wrap').hover(    
-		function(){
-			clearTimeout(slideTime);
-			pause = true;
-			// when user hovers the slider, pause rotation and any playing videos
-			pauseAllSlideVideos();
-		},
-		function(){
-			pause = false;
-			rotator();
-			// resume current slide video if present
-			tryPlaySlideVideo(slideNum);
+
+	$slides.find('video').each(function() {
+		var video = this;
+		$(video).on('play pause ended error', function(event) {
+			if (event.type === 'error') {
+				video.hidden = true;
+				var $slide = $(video).closest('.slide');
+				$slide.find('.slide-video-fallback').removeAttr('hidden');
+				var $overlay = $('<div class="video-error-overlay"><strong>Video load failed</strong><br><a target="_blank" rel="noopener noreferrer">Open source</a></div>');
+				$overlay.find('a').attr('href', video.getAttribute('data-src'));
+				$slide.append($overlay);
+			}
+			if (video === currentVideo()) rotator();
 		});
-	rotator();
+	});
+
+	function tryPlaySlideVideo() {
+		var video = currentVideo();
+		if (!video || video.error) return;
+		if (!video.hasAttribute('src')) {
+			// Assign the URL only when this slide opens, and keep it for return visits.
+			video.src = video.getAttribute('data-src');
+			video.hidden = false;
+			$(video).siblings('.slide-video-fallback').attr('hidden', 'hidden');
+		}
+		var playPromise = video.play();
+		if (playPromise && playPromise.catch) {
+			playPromise.catch(function() {
+				// Native controls remain available if autoplay is blocked.
+			});
+		}
+	}
+
+	function animSlide(direction) {
+		var next = direction;
+		if (direction === 'next') next = (slideNum + 1) % $slides.length;
+		if (direction === 'prew') next = (slideNum + $slides.length - 1) % $slides.length;
+		if (next === slideNum) return;
+
+		clearTimeout(slideTime);
+		var outgoingVideo = currentVideo();
+		slideNum = next;
+		if (outgoingVideo) outgoingVideo.pause();
+
+		$slides.stop(true);
+		$slides.not($slides.eq(slideNum)).filter(':visible').fadeOut(hwSlideSpeed);
+		$slides.eq(slideNum).fadeIn(hwSlideSpeed, function() {
+			tryPlaySlideVideo();
+			rotator();
+		});
+		$('.control-slide.active').removeClass('active');
+		$('.control-slide').eq(slideNum).addClass('active');
+	}
+
+	$('<a id="prewbutton" href="#">&lt;</a><a id="nextbutton" href="#">&gt;</a>').prependTo('#slider');
+	$('#nextbutton').click(function() {
+		animSlide('next');
+		return false;
+	});
+	$('#prewbutton').click(function() {
+		animSlide('prew');
+		return false;
+	});
+
+	var dots = '';
+	$slides.each(function(index) {
+		dots += '<span class="control-slide">' + index + '</span>';
+	});
+	var $sliderWrap = $('#slider-wrap');
+	$('<div class="sli-links">' + dots + '</div>').appendTo($sliderWrap);
+	$('.control-slide:first').addClass('active');
+	$('.control-slide').click(function() {
+		animSlide($(this).index());
+	});
+
+	$sliderWrap.hover(function() {
+		hovering = true;
+		var video = currentVideo();
+		if (video) video.pause();
+		rotator();
+	}, function() {
+		hovering = false;
+		if (sliderVisible) tryPlaySlideVideo();
+		rotator();
+	});
+
+	// Don't rotate into a video slide while the portfolio is offscreen.
+	if ('IntersectionObserver' in window) {
+		var sliderObserver = new IntersectionObserver(function(entries) {
+			sliderVisible = entries[0].isIntersecting;
+			if (sliderVisible) tryPlaySlideVideo();
+			rotator();
+		});
+		sliderObserver.observe($sliderWrap.get(0));
+	} else {
+		var updateSliderVisibility = function() {
+			var bounds = $sliderWrap.get(0).getBoundingClientRect();
+			var visible = bounds.top < $(window).height() && bounds.bottom > 0;
+			if (visible === sliderVisible) return;
+			sliderVisible = visible;
+			if (sliderVisible) tryPlaySlideVideo();
+			rotator();
+		};
+		$(window).on('scroll resize', updateSliderVisibility);
+		updateSliderVisibility();
+	}
 
 	// Reveal-on-scroll animation for sections
 	var revealElements = $('.reveal');
@@ -245,6 +200,14 @@ var $linkArrow = $('<a id="prewbutton" href="#">&lt;</a><a id="nextbutton" href=
 			'games.storeMeta': 'Prototype of PaperPlease like game into store',
 			'experience.eyebrow': 'Career',
 			'experience.title': 'Work Experience',
+			'experience.freelance.title': 'Freelance – Unity Developer',
+			'experience.freelance.period': 'November 2025 – July 2026',
+			'freelance.alchemy.title': 'Alchemy: Gear Up Your Squad',
+			'freelance.alchemy.meta': 'WebGL merge game with auto-battles for Yandex Games.',
+			'experience.freelance.alchemy.architecture': 'Designed a modular architecture, integrated and configured the SDK, and set up analytics.',
+			'experience.freelance.alchemy.gameplay': 'Implemented item merging and the combat system, and built custom editors for the game designer.',
+			'freelance.jellyCats.meta': 'Casual block puzzle for Yandex Games where players place colorful shapes on a grid.',
+			'experience.freelance.jellyCats.development': 'Developed the web game using AI-assisted coding and modules I had built for rapid web game development.',
 			'experience.ll.title': 'Last Level – Unity Developer',
 			'experience.ll.period': 'July 2026 – September 2026',
 			'experience.ll.closed': 'The project was closed by the decision of the business/publisher',
@@ -402,6 +365,14 @@ var $linkArrow = $('<a id="prewbutton" href="#">&lt;</a><a id="nextbutton" href=
 			'games.storeMeta': 'Прототип PaperPlease подобной игры в сеттинге магазина',
 			'experience.eyebrow': 'Карьера',
 			'experience.title': 'Опыт работы',
+			'experience.freelance.title': 'Фриланс – Unity-разработчик',
+			'experience.freelance.period': 'Ноябрь 2025 – июль 2026',
+			'freelance.alchemy.title': 'Алхимия: снаряди отряд в бой',
+			'freelance.alchemy.meta': 'WebGL-игра для Яндекс Игр с объединением предметов и автоматическими боями.',
+			'experience.freelance.alchemy.architecture': 'Спроектировал модульную архитектуру, интегрировал и настроил SDK и аналитику.',
+			'experience.freelance.alchemy.gameplay': 'Реализовал механику объединения предметов и боевую систему, разработал редакторы для геймдизайнера.',
+			'freelance.jellyCats.meta': 'Казуальная блочная головоломка для Яндекс Игр, в которой игрок размещает разноцветные фигуры на сетке.',
+			'experience.freelance.jellyCats.development': 'Разработал веб-игру с помощью ИИ на базе собственных модулей для быстрой разработки веб-игр.',
 			'experience.ll.title': 'Last Level – Unity Developer',
 			'experience.ll.period': 'Июль 2026 – Сентябрь 2026',
 			'experience.ll.closed': 'Проект был закрыт по решению бизнеса/издателя',

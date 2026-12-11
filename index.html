@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name = "keywords" content = "Chobotov,Games,TapSwap,Партфолио">
-	<meta name = "description" content = "Блог о процессе обучения веб-технологиям">
+	<meta name="description" content="Nikita Chebotov, Unity and C# game developer. Explore commercial mobile games, VR projects, and personal prototypes.">
 	<title>Chobotov</title>
 	<link rel="stylesheet" href="style.css"/>
 </head>
@@ -44,7 +44,7 @@
 					<p data-i18n="about.p4">I have experience as a lead developer on successful mobile projects and mentoring in VR simulator development.</p>
 					</aside>
 				<div class="about-actions">
-					<a href="#Games" class="btn primary-btn" data-i18n="about.btn.games">View my games</a>
+					<a href="#My Projects" class="btn primary-btn" data-i18n="about.btn.games">View my games</a>
 					<a href="#FeedBack" class="btn secondary-btn" data-i18n="about.btn.contact">Contact me</a>
 				</div>
 				</div>
@@ -80,6 +80,43 @@
 						<li data-i18n="experience.ll.project.p3">Integrated and configured external SDKs and analytics: AppsFlyer event tracking, advertising grids, A/B testing systems, and VPN detection.</li>
 						<li data-i18n="experience.ll.project.p4">Implemented stability and debugging tools: an Out-Of-Memory (OOM) crash detector, a custom unified logging system.</li>
 							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="experience-item">
+				<div class="experience-header">
+					<h3 data-i18n="experience.freelance.title">Freelance – Unity Developer</h3>
+					<span class="experience-period" data-i18n="experience.freelance.period">November 2025 – July 2026</span>
+				</div>
+				<div class="experience-projects">
+					<div class="experience-project">
+						<div class="project-content">
+							<div class="project-image-wrapper landscape">
+								<img src="Проекты/image%20(1).png" alt="" class="project-image landscape" loading="lazy" width="800" height="470">
+							</div>
+							<div class="project-details">
+								<h4 data-i18n="freelance.alchemy.title">Alchemy: Gear Up Your Squad</h4>
+								<ul class="experience-list">
+									<li data-i18n="freelance.alchemy.meta">WebGL merge game with auto-battles for Yandex Games.</li>
+									<li data-i18n="experience.freelance.alchemy.architecture">Designed a modular architecture, integrated and configured the SDK, and set up analytics.</li>
+									<li data-i18n="experience.freelance.alchemy.gameplay">Implemented item merging and the combat system, and built custom editors for the game designer.</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+					<div class="experience-project">
+						<div class="project-content">
+							<div class="project-image-wrapper landscape">
+								<img src="Проекты/image.png" alt="" class="project-image landscape" loading="lazy" width="800" height="470">
+							</div>
+							<div class="project-details">
+								<h4>Jelly Cats</h4>
+								<ul class="experience-list">
+									<li data-i18n="freelance.jellyCats.meta">Casual block puzzle for Yandex Games where players place colorful shapes on a grid.</li>
+									<li data-i18n="experience.freelance.jellyCats.development">Developed the web game using AI-assisted coding and modules I had built for rapid web game development.</li>
+								</ul>
+							</div>
 						</div>
 					</div>
 				</div>
@@ -316,6 +353,22 @@
 		<div id="slider-wrap">
 				<div id="slider">
 				<div class="slide">
+					<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="Проекты/image%20(1).png" data-src="Проекты/video.mp4"></video>
+					<img class="slide-video-fallback" src="Проекты/image%20(1).png" alt="" width="800" height="470">
+					<div class="game-caption">
+						<div class="game-title" data-i18n="freelance.alchemy.title">Alchemy: Gear Up Your Squad</div>
+						<p class="game-meta" data-i18n="freelance.alchemy.meta">WebGL merge game with auto-battles for Yandex Games.</p>
+					</div>
+				</div>
+				<div class="slide">
+					<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="Проекты/image.png" data-src="Проекты/video%20(1).mp4"></video>
+					<img class="slide-video-fallback" src="Проекты/image.png" alt="" width="800" height="470">
+					<div class="game-caption">
+						<div class="game-title">Jelly Cats</div>
+						<p class="game-meta" data-i18n="freelance.jellyCats.meta">Casual block puzzle for Yandex Games where players place colorful shapes on a grid.</p>
+					</div>
+				</div>
+				<div class="slide">
 					<img class="slide-video-fallback" src="img/TapSwap.png" alt="Tap Swap game (fallback)">
 					</a>
 					<div class="game-caption">
@@ -324,9 +377,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/ProjectBattle.png">
-							<source src="video/Video Preview.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/ProjectBattle.png" data-src="video/Video Preview.mp4"></video>
 						<img class="slide-video-fallback" src="img/ProjectBattle.png" alt="Project Battle game (fallback)">
 					</a>
 					<div class="game-caption">
@@ -335,9 +386,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/PP1.png">
-							<source src="video/Pixel Render Feature.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/PP1.png" data-src="video/Pixel Render Feature.mp4"></video>
 						<img class="slide-video-fallback" src="img/PP1.png" alt="Pixel Render Feature (fallback)">
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.pixelRenderFeatureTitle">Pixel Render Feature</div>
@@ -345,9 +394,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/PP2.png">
-							<source src="video/Game Engine.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/PP2.png" data-src="video/Game Engine.mp4"></video>
 						<img class="slide-video-fallback" src="img/PP2.png" alt="Merge game engine (fallback)">
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.mergeGameEngineTitle">Merge game engine</div>
@@ -355,9 +402,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/PP3.png">
-							<source src="video/Knuckle Fight.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/PP3.png" data-src="video/Knuckle Fight.mp4"></video>
 						<img class="slide-video-fallback" src="img/PP3.png" alt="Knuckle Fight (fallback)">
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.knukleFightTitle">Knukle fight prototype</div>
@@ -365,9 +410,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/PP4.png">
-							<source src="video/Space-Clicker.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/PP4.png" data-src="video/Space-Clicker.mp4"></video>
 						<img class="slide-video-fallback" src="img/PP4.png" alt="Space Clicker (fallback)">
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.spaceClickerTitle">Space clicker prototype</div>
@@ -375,9 +418,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/PP5.png">
-							<source src="video/Отрывок игры.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/PP5.png" data-src="video/Отрывок игры.mp4"></video>
 						<img class="slide-video-fallback" src="img/PP5.png" alt="Platformer (fallback)">
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.platformerGameJamTitle">Platformer for GameJam</div>
@@ -385,9 +426,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/PP6.png">
-							<source src="video/TLOU2 Controller.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/PP6.png" data-src="video/TLOU2 Controller.mp4"></video>
 						<img class="slide-video-fallback" src="img/PP6.png" alt="TLOU2 Controller (fallback)">
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.tlou2Title">TheLastOfUs2 Player Controller prototype</div>
@@ -395,9 +434,7 @@
 					</div>
 				</div>
 				<div class="slide">
-						<video class="slide-video" playsinline muted autoplay loop controls preload="metadata" poster="img/PP7.png">
-							<source src="video/Store Stories.mp4" type="video/mp4">
-						</video>
+						<video class="slide-video" hidden playsinline muted loop controls preload="none" poster="img/PP7.png" data-src="video/Store Stories.mp4"></video>
 						<img class="slide-video-fallback" src="img/PP7.png" alt="Store Stories (fallback)">
 					<div class="game-caption">
 						<div class="game-title" data-i18n="games.storeTitle">StoreStories prototype</div>
